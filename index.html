@@ -156,6 +156,24 @@
   .form-links a { color: var(--accent-press); font-weight: 500; text-decoration: none; }
   .form-links a:hover { text-decoration: underline; }
   .icon-only { padding: 7px; } .icon-only .ic { width: 16px; height: 16px; }
+  .nolink-tag { display: inline-block; margin-left: 8px; font-size: 10.5px; font-weight: 600; color: #9a6b00; background: #fdf0d6; border: 1px solid #f0d79a; padding: 1px 7px; border-radius: 999px; vertical-align: middle; }
+
+  /* Sign-up triage */
+  .su-form { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .su-form + .su-form { margin-top: 12px; }
+  .su-form-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; background: var(--surface-2); border-bottom: 1px solid var(--border); font-size: 13px; color: var(--ink); }
+  .su-empty { padding: 12px; font-size: 13px; color: var(--muted); }
+  .su-row { padding: 10px 12px; display: grid; gap: 4px; }
+  .su-row + .su-row { border-top: 1px solid var(--border); }
+  .su-field { display: flex; gap: 8px; font-size: 13px; }
+  .su-q { color: var(--muted); min-width: 120px; flex: none; }
+  .su-a { color: var(--ink); font-weight: 500; }
+  @media (max-width: 480px){ .su-field { flex-direction: column; gap: 1px; } .su-q { min-width: 0; } }
+
+  /* Data backup footer */
+  .databar { max-width: 1200px; margin: 4px auto 0; padding: 14px 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-1); }
+  .databar-txt { font-size: 12.5px; color: var(--muted); flex: 1; min-width: 220px; }
+  .databar-btns { display: flex; gap: 9px; flex-wrap: wrap; }
 
   /* Google Form creation */
   .gform { margin-top: 16px; }
@@ -405,6 +423,16 @@
           <div id="formsList"></div>
         </section>
 
+        <!-- Sign-up triage -->
+        <section class="card">
+          <h2><span class="step"><svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span> Sign-ups</h2>
+          <p class="hint">Pull who's signed up across all your forms — name, attending, transport, +1 — in one place.</p>
+          <div class="actions" style="margin-top:0;margin-bottom:14px">
+            <button class="btn-ghost btn-sm" id="loadSignups"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.5"/><polyline points="21 3 21 8 16 8"/></svg>Load sign-ups</button>
+          </div>
+          <div id="signupsList"><div class="empty">Click “Load sign-ups” to fetch responses from your forms (asks Google permission once).</div></div>
+        </section>
+
         <!-- Reference -->
         <section class="card">
           <h2><span class="step"><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 13l2 2 4-4"/></svg></span> Standard form questions</h2>
@@ -421,6 +449,15 @@
         </section>
       </div>
     </div>
+
+    <footer class="databar">
+      <span class="databar-txt">Your saved opportunities, forms and settings live in this browser. Back them up or move them to another device:</span>
+      <span class="databar-btns">
+        <button class="btn-ghost btn-sm" id="exportData"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export backup</button>
+        <button class="btn-ghost btn-sm" id="importBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Import backup</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </span>
+    </footer>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -766,6 +803,7 @@
       roundup.forEach((r,i)=>{
         const div = document.createElement("div"); div.className = "ru-item";
         const t = document.createElement("div"); t.className = "txt"; t.textContent = r.line;
+        if(/\[Link\]/.test(r.line)){ const w = document.createElement("span"); w.className = "nolink-tag"; w.textContent = "no link yet"; t.appendChild(w); }
         const ctr = document.createElement("div"); ctr.className = "ru-ctrls";
         ctr.appendChild(iconBtn("Move up", i>0, ()=>swap(i,i-1), IC.up));
         ctr.appendChild(iconBtn("Move down", i<roundup.length-1, ()=>swap(i,i+1), IC.down));
@@ -853,7 +891,83 @@
         div.appendChild(t); div.appendChild(ctr); list.appendChild(div);
       });
     }
-    function recordForm(name, responder, edit, sheet){ forms.unshift({ id:uid(), name:name||"Form", responder:responder, edit:edit||"", sheet:sheet||"", at:Date.now() }); store("or_forms", forms); renderForms(); }
+    function recordForm(name, responder, edit, sheet, formId){ forms.unshift({ id:uid(), name:name||"Form", responder:responder, edit:edit||"", sheet:sheet||"", formId:formId||"", at:Date.now() }); store("or_forms", forms); renderForms(); }
+
+    // ---------- Sign-up triage (reads Google Form responses) ----------
+    function answerVal(answers, qid){
+      const a = answers && answers[qid] && answers[qid].textAnswers && answers[qid].textAnswers.answers;
+      return (a && a.length) ? a.map(x=>x.value).join(", ") : "—";
+    }
+    function signupsBlock(f, qmap, resp){
+      let h = '<div class="su-form"><div class="su-form-head"><b>' + escapeHtml(f.name||"Form") + '</b><span class="ru-count">' + resp.length + (resp.length===1?" sign-up":" sign-ups") + '</span></div>';
+      if(!resp.length){ h += '<div class="su-empty">No sign-ups yet.</div>'; }
+      else resp.forEach(r=>{
+        h += '<div class="su-row">';
+        Object.keys(qmap).forEach(qid=>{
+          h += '<div class="su-field"><span class="su-q">' + escapeHtml(qmap[qid]) + '</span><span class="su-a">' + escapeHtml(answerVal(r.answers, qid)) + '</span></div>';
+        });
+        h += '</div>';
+      });
+      return h + '</div>';
+    }
+    async function loadSignups(){
+      const withId = forms.filter(f=>f.formId);
+      if(!withId.length){ toast(forms.length ? "These forms were made before sign-up reading — recreate to track them" : "Create a form first"); return; }
+      if(!signedIn()){ pendingSignups = true; signIn(); return; }
+      const btn = $("loadSignups"), orig = btn.textContent, wrap = $("signupsList");
+      btn.disabled = true; btn.textContent = "Loading sign-ups…";
+      try{
+        const auth = { "Authorization": "Bearer " + accessToken };
+        let html = "", total = 0;
+        for(const f of withId){
+          const fr = await fetch("https://forms.googleapis.com/v1/forms/" + f.formId, { headers: auth });
+          if(fr.status === 401 || fr.status === 403) throw new Error("AUTH");
+          if(!fr.ok) throw new Error("form " + fr.status);
+          const def = await fr.json();
+          const qmap = {};
+          (def.items||[]).forEach(it=>{ const q = it.questionItem && it.questionItem.question; if(q && q.questionId) qmap[q.questionId] = it.title || "Question"; });
+          const rr = await fetch("https://forms.googleapis.com/v1/forms/" + f.formId + "/responses", { headers: auth });
+          if(rr.status === 401 || rr.status === 403) throw new Error("AUTH");
+          if(!rr.ok) throw new Error("responses " + rr.status);
+          const resp = (await rr.json()).responses || [];
+          total += resp.length;
+          html += signupsBlock(f, qmap, resp);
+        }
+        wrap.innerHTML = html;
+        toast(total ? (total + " sign-up" + (total!==1?"s":"") + " loaded") : "No sign-ups yet");
+      }catch(err){
+        if(String(err.message) === "AUTH"){ accessToken = null; tokenExp = 0; updateConnStatus(); pendingSignups = true; toast("Approve the extra permission to read sign-ups"); signIn(); }
+        else { wrap.innerHTML = '<div class="empty">Couldn\'t load sign-ups: ' + escapeHtml(String(err && err.message || err)) + '</div>'; toast("Couldn't load sign-ups"); }
+      }finally{ btn.disabled = false; btn.textContent = orig; }
+    }
+
+    // ---------- Backup: export / import all data ----------
+    function exportData(){
+      const blob = new Blob([JSON.stringify({ _app:"opportunity-roundup", version:1, exportedAt:new Date().toISOString(), settings:settings, library:library, forms:forms, roundup:roundup }, null, 2)], { type:"application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "opportunity-roundup-backup-" + new Date().toISOString().slice(0,10) + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+      toast("Backup downloaded");
+    }
+    function importData(file){
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        let data; try{ data = JSON.parse(reader.result); }catch(e){ toast("That file isn't valid JSON"); return; }
+        if(!data || data._app !== "opportunity-roundup"){ toast("Not an Opportunity Roundup backup"); return; }
+        if(!confirm("Import this backup? It replaces your current saved opportunities, forms, roundup and settings in this browser.")) return;
+        if(data.settings) Object.assign(settings, data.settings);
+        library = Array.isArray(data.library) ? data.library : library;
+        forms   = Array.isArray(data.forms)   ? data.forms   : forms;
+        roundup = Array.isArray(data.roundup) ? data.roundup : roundup;
+        store("or_settings", settings); store("or_library", library); store("or_forms", forms); store("or_roundup", roundup);
+        $("setChan").value = settings.channel; $("setIntro").value = settings.intro; $("setOutro").value = settings.outro;
+        updateChannelLabels(); renderLibrary(); renderForms(); renderRoundup();
+        toast("Backup imported");
+      };
+      reader.readAsText(file);
+    }
 
     function waTextToHTML(line){
       let h = escapeHtml(line);
@@ -888,7 +1002,7 @@
 
     // ---------- Create Google Form ----------
     const SCRIPT_KEY = "or_script_url";
-    const FORMS_SCOPE = "https://www.googleapis.com/auth/forms.body";
+    const FORMS_SCOPE = "https://www.googleapis.com/auth/forms.body https://www.googleapis.com/auth/forms.responses.readonly";
     function getScriptUrl(){ try{ return localStorage.getItem(SCRIPT_KEY)||""; }catch(e){ return ""; } }
     function setScriptUrl(u){ try{ u ? localStorage.setItem(SCRIPT_KEY,u) : localStorage.removeItem(SCRIPT_KEY); }catch(e){} }
     function getClientId(){ return (GOOGLE_CLIENT_ID || "").trim(); }
@@ -911,7 +1025,7 @@
     }
 
     // ----- Google sign-in (Identity Services, client-side — no backend) -----
-    let tokenClient = null, accessToken = null, tokenExp = 0, pendingCreate = false;
+    let tokenClient = null, accessToken = null, tokenExp = 0, pendingCreate = false, pendingSignups = false;
     function gisReady(){ return !!(window.google && google.accounts && google.accounts.oauth2); }
     function whenGisReady(cb){
       if(gisReady()) return cb();
@@ -931,8 +1045,9 @@
             $("signedState").hidden = false;
             updateConnStatus();
             if(pendingCreate){ pendingCreate = false; createViaApi(); }
+            if(pendingSignups){ pendingSignups = false; loadSignups(); }
           } else {
-            pendingCreate = false;
+            pendingCreate = false; pendingSignups = false;
             showGformResult("Sign-in didn't complete" + (resp && resp.error ? ": "+escapeHtml(resp.error) : "") + ".", true);
           }
         }
@@ -979,7 +1094,7 @@
         $("fLink").value = form.responderUri;
         render();
         const editUrl = "https://docs.google.com/forms/d/" + form.formId + "/edit";
-        recordForm(state.name || "Opportunity", form.responderUri, editUrl, "");
+        recordForm(state.name || "Opportunity", form.responderUri, editUrl, "", form.formId);
         showGformResult("<b>Form created in your Google account.</b> Link added to the line below. <a href='" + escapeHtml(editUrl) + "' target='_blank' rel='noopener'>Open to edit ↗</a>", false);
         toast("Google Form created ✓");
       }catch(err){
@@ -1009,7 +1124,7 @@
         render();
         const editLink = data.editUrl ? ' <a href="'+escapeHtml(data.editUrl)+'" target="_blank" rel="noopener">Open to edit ↗</a>' : "";
         const sheetLink = data.sheetUrl ? ' <a href="'+escapeHtml(data.sheetUrl)+'" target="_blank" rel="noopener">Responses sheet ↗</a>' : "";
-        recordForm(state.name || "Opportunity", data.responderUrl, data.editUrl, data.sheetUrl);
+        recordForm(state.name || "Opportunity", data.responderUrl, data.editUrl, data.sheetUrl, data.id);
         showGformResult("<b>Form created.</b> Link added to the line below." + editLink + sheetLink, false);
         toast("Google Form created ✓");
       }catch(err){
@@ -1061,8 +1176,12 @@
       toast("Added to roundup ("+roundup.length+")");
     };
     $("saveOpp").onclick = saveOpp;
-    $("copyRound").onclick = ()=>{ if(!roundup.length){ toast("Add some opportunities first"); return; } copy(fullRoundupText()); toast("Full message copied"); };
-    $("shareRound").onclick = ()=>{ if(!roundup.length){ toast("Add some opportunities first"); return; } shareWhatsApp(fullRoundupText()); };
+    function linkGuard(text){
+      const n = (text.match(/\[Link\]/g)||[]).length;
+      return n ? confirm(n + " line" + (n>1?"s":"") + " still show “[Link]” instead of a real form link. Send anyway?") : true;
+    }
+    $("copyRound").onclick = ()=>{ if(!roundup.length){ toast("Add some opportunities first"); return; } const t = fullRoundupText(); if(!linkGuard(t)) return; copy(t); toast("Full message copied"); };
+    $("shareRound").onclick = ()=>{ if(!roundup.length){ toast("Add some opportunities first"); return; } const t = fullRoundupText(); if(!linkGuard(t)) return; shareWhatsApp(t); };
     $("clearRound").onclick = ()=>{ if(!roundup.length) return; if(!confirm("Clear all "+roundup.length+" item(s) from this roundup?")) return; roundup=[]; persistRoundup(); toast("Roundup cleared"); };
 
     // roundup message settings
@@ -1084,6 +1203,11 @@
 
     $("gsiBtn").onclick = ()=>{ pendingCreate = false; signIn(); };
     $("signOut").onclick = (e)=>{ e.preventDefault(); signOut(); };
+
+    $("loadSignups").onclick = loadSignups;
+    $("exportData").onclick = exportData;
+    $("importBtn").onclick = ()=>$("importFile").click();
+    $("importFile").addEventListener("change", (e)=>{ const f = e.target.files[0]; if(f) importData(f); e.target.value = ""; });
 
     // init
     $("scriptUrl").value = getScriptUrl();

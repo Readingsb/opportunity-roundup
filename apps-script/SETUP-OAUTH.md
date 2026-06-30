@@ -53,5 +53,6 @@ You do all of this in your own Google account at **https://console.cloud.google.
 - **Responses → Sheet:** the Forms API can't auto-link a responses spreadsheet. After a form
   is made, open it ▸ **Responses ▸ Link to Sheets** (one click), **or** use the **Apps Script**
   option instead (Step 3 ▸ "Advanced"), which links the Sheet automatically. See `SETUP.md`.
-- **Scope used:** `forms.body` (create/edit form content only). The tool never reads your
-  other Google data.
+- **Scopes used:** `forms.body` (create/edit form content) and `forms.responses.readonly`
+  (read sign-ups for the in-app "Sign-ups" view). The first time you load sign-ups, Google
+  asks you to approve the read-responses permission. The tool never reads your other Google data.
