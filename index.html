@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Opportunity Roundup · Intake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root {
+    --bg: #f4f5f6; --surface: #ffffff; --surface-2: #f7f8f9;
+    --border: #e5e7e9; --border-2: #d8dcde;
+    --ink: #14181b; --ink-2: #39424a; --muted: #69737b; --faint: #98a1a8;
+    --accent: #0f7a5a; --accent-press: #0b5d45; --accent-soft: #ebf5f0; --accent-border: #c4e2d6;
+    --wa-head: #075e54; --wa-bubble: #d9fdd3; --wa-wall: #efe9e1;
+    --danger: #c0392b;
+    --radius: 12px; --radius-sm: 8px; --radius-xs: 6px;
+    --shadow-1: 0 1px 2px rgba(20,28,33,.05);
+    --shadow-2: 0 1px 3px rgba(20,28,33,.06), 0 6px 16px -8px rgba(20,28,33,.10);
+    --ring: 0 0 0 3px rgba(15,122,90,.16);
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-family: var(--font);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; line-height: 1.5; font-family: var(--font); min-height: 100vh; }
+  h1, h2, h3 { margin: 0; letter-spacing: -.011em; }
+  a { color: var(--accent-press); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: rgba(15,122,90,.16); }
+  .ic { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  @media (prefers-reduced-motion: reduce){ *,*::before,*::after{ animation-duration:.001ms !important; transition-duration:.001ms !important; } }
+
+  /* Top bar */
+  .topbar { background: #0c211b; color:#fff; padding: 0 clamp(16px,4vw,32px); border-bottom: 1px solid rgba(255,255,255,.06); }
+  .topbar-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 14px; min-height: 62px; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .mark { width: 34px; height: 34px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; letter-spacing: .3px; flex: none; }
+  .titles h1 { font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; }
+  .titles p { margin: 1px 0 0; font-size: 12px; color: rgba(255,255,255,.55); font-weight: 400; }
+  .spacer { flex: 1; }
+  .badge { display:inline-flex; align-items:center; gap:7px; background: rgba(255,255,255,.07); color:rgba(255,255,255,.82); font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 7px; border:1px solid rgba(255,255,255,.12); }
+  .badge::before { content:""; width:6px; height:6px; border-radius:999px; background: #38d39f; }
+
+  /* Layout */
+  .wrap { max-width: 1200px; margin: 0 auto; padding: clamp(18px,3vw,30px); }
+  .grid { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; align-items: start; }
+  @media (max-width: 900px){ .grid { grid-template-columns: 1fr; } }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-1); padding: 20px 22px; }
+  .card + .card { margin-top: 18px; }
+  .card h2 { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 10px; letter-spacing: -.01em; color: var(--ink); }
+  .step { width: 26px; height: 26px; border-radius: 7px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700; display: grid; place-items: center; flex: none; }
+  .step .ic { width: 15px; height: 15px; }
+  .card .hint { margin: 6px 0 16px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+  /* Inputs */
+  label.fld { display:block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
+  textarea, input[type=text] { width: 100%; font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--border-2); border-radius: var(--radius-sm); padding: 10px 12px; transition: border-color .15s ease, box-shadow .15s ease; }
+  textarea::placeholder, input::placeholder { color: #a3acb2; }
+  textarea:focus, input[type=text]:focus { border-color: var(--accent); outline: none; box-shadow: var(--ring); }
+  textarea#notes { min-height: 130px; resize: vertical; line-height: 1.6; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px){ .row2 { grid-template-columns: 1fr; } }
+
+  /* Buttons */
+  button { font: inherit; cursor: pointer; border: 0; border-radius: var(--radius-sm); padding: 9px 15px; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease; }
+  .btn-primary { background: var(--accent); color:#fff; } .btn-primary:hover { background: var(--accent-press); }
+  .btn-ghost { background:var(--surface); color: var(--ink); border: 1px solid var(--border-2); } .btn-ghost:hover { background: var(--surface-2); border-color: #c8cdd0; }
+  .btn-sm { padding: 7px 12px; font-size: 13px; }
+  .btn-link { background: none; color: var(--muted); padding: 7px 4px; } .btn-link:hover { color: var(--ink); text-decoration: underline; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 16px; }
+  .full { width: 100%; }
+  .btn-primary .ic, .btn-ghost .ic { width: 15px; height: 15px; }
+
+  /* Mic */
+  .mic-wrap { display: flex; align-items: center; gap: 11px; margin-top: 14px; }
+  .mic { width: 42px; height: 42px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border-2); color: var(--ink-2); flex: none; padding: 0; }
+  .mic:hover { background: var(--surface-2); }
+  .mic.live { background: #fdecea; border-color: #f1c9c4; color: var(--danger); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{ box-shadow: 0 0 0 0 rgba(192,57,43,.28);} 50%{ box-shadow: 0 0 0 6px rgba(192,57,43,0);} }
+  .mic-label { font-size: 13px; color: var(--muted); }
+  .mic svg { width: 18px; height: 18px; }
+
+  /* Example chips */
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  .chips .chips-lbl { font-size: 12px; color: var(--faint); font-weight: 500; }
+  .chip { background: var(--surface); color: var(--ink-2); border: 1px solid var(--border-2); font-size: 12.5px; font-weight: 500; padding: 6px 12px; border-radius: 7px; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+  .chip:hover { background: var(--surface-2); border-color: #c8cdd0; }
+
+  /* Emoji picker */
+  .emoji-pick { display:flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .ebtn { width: 38px; height: 38px; padding: 0; font-size: 18px; background:var(--surface); border: 1px solid var(--border-2); border-radius: var(--radius-sm); transition: background .12s ease, border-color .12s ease; }
+  .ebtn:hover { background: var(--surface-2); }
+  .ebtn.sel { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+
+  /* Output cards */
+  .out { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background:var(--surface); }
+  .out + .out { margin-top: 14px; }
+  .out-head { display:flex; align-items:center; justify-content: space-between; gap: 8px; padding: 11px 14px; border-bottom: 1px solid var(--border); }
+  .out-head .lbl { font-size: 13px; font-weight: 600; color: var(--ink); display:flex; align-items:center; gap: 8px; }
+  .out-head .lbl .ic { color: var(--muted); }
+  .out-head .lbl small { font-weight: 400; color: var(--faint); }
+  .copy-state { font-size: 12px; color: var(--accent); font-weight: 600; opacity: 0; transition: opacity .2s; }
+  .copy-state.show { opacity: 1; }
+
+  /* WhatsApp preview — realistic chat */
+  .wa-body { padding: 0; background: var(--wa-wall);
+    background-image: radial-gradient(rgba(120,110,95,.06) 1px, transparent 1px);
+    background-size: 18px 18px; }
+  .wa-chat-head { display:flex; align-items:center; gap:10px; padding: 8px 13px; background: var(--wa-head); color:#fff; }
+  .wa-av { width: 30px; height: 30px; border-radius: 999px; background: rgba(255,255,255,.22); display:grid; place-items:center; font-size: 12px; font-weight:700; flex:none; }
+  .wa-meta { line-height: 1.25; }
+  .wa-meta b { font-size: 13px; font-weight: 600; }
+  .wa-meta small { display:block; font-size: 11px; opacity: .8; }
+  .wa-scroll { padding: 15px 14px; }
+  .wa-bubble { position: relative; background: var(--wa-bubble); border-radius: 8px; border-top-left-radius: 0; padding: 7px 10px 8px; font-size: 14px; line-height: 1.5; box-shadow: 0 1px .5px rgba(0,0,0,.13); max-width: 86%; white-space: pre-wrap; word-break: break-word; }
+  .wa-bubble::before { content:""; position:absolute; top:0; left:-8px; border:8px solid transparent; border-top-color: var(--wa-bubble); border-right: 0; }
+  .wa-bubble .link { color: #027eb5; text-decoration: none; }
+  .wa-bubble b { font-weight: 600; }
+  .wa-time { font-size: 11px; color:#667781; text-align: right; margin-top: 1px; }
+
+  .blurb-body { padding: 16px; background: var(--surface); }
+  .blurb { font-size: 13.5px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: var(--ink-2); }
+  .blurb .meta { display:block; }
+  .blurb b { color: var(--ink); font-weight: 600; }
+
+  .empty { color: var(--muted); font-size: 13px; padding: 20px 16px; text-align: center; background: var(--surface-2); border-radius: var(--radius-sm); border: 1px dashed var(--border-2); }
+
+  /* Standard questions reference */
+  .qlist { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; }
+  .qlist li { display:flex; align-items:center; gap: 11px; font-size: 13.5px; font-weight: 400; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 12px; }
+  .qlist li .q { width: 20px; height: 20px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; display:grid; place-items:center; flex:none; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 13px; line-height: 1.5; }
+
+  /* Roundup */
+  .ru-item { display:flex; align-items:flex-start; gap: 10px; padding: 11px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
+  .ru-item + .ru-item { margin-top: 8px; }
+  .ru-item .txt { flex: 1; font-size: 13px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; color: var(--ink-2); }
+  .ru-item .del { background: none; color: var(--faint); padding: 2px 6px; font-size: 14px; line-height: 1; border-radius: 6px; }
+  .ru-item .del:hover { color: var(--danger); background:#fdecea; }
+  .ru-count { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); padding: 2px 9px; border-radius: 999px; }
+  .ru-ctrls { display: flex; gap: 1px; flex: none; align-self: flex-start; }
+  .ru-ic { background: none; border: 0; padding: 6px; border-radius: 6px; color: var(--faint); cursor: pointer; display: grid; place-items: center; }
+  .ru-ic:hover:not(:disabled) { background: var(--surface); color: var(--ink); }
+  .ru-ic:disabled { opacity: .28; cursor: default; }
+  .ru-ic svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .ru-ic.danger:hover:not(:disabled) { color: var(--danger); background: #fdecea; }
+  .ru-item .txt.editing { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 5px; background: #fff; padding: 3px 5px; }
+  .when-tag { font-size: 11px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: 1px 8px; border-radius: 999px; margin-left: 6px; white-space: nowrap; }
+  .form-links { margin-top: 4px; font-size: 12px; color: var(--faint); }
+  .form-links a { color: var(--accent-press); font-weight: 500; text-decoration: none; }
+  .form-links a:hover { text-decoration: underline; }
+  .icon-only { padding: 7px; } .icon-only .ic { width: 16px; height: 16px; }
+
+  /* Google Form creation */
+  .gform { margin-top: 16px; }
+  .gform-result { display:flex; align-items:flex-start; gap: 9px; margin-top: 12px; background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: var(--radius-sm); padding: 11px 13px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+  .gform-result.err { background:#fdecea; border-color:#f1c9c4; color:#8a2a1f; }
+  .gform-result a { color: var(--accent-press); font-weight: 600; margin-left: 6px; white-space: nowrap; }
+  .gform-result.err a { color:#8a2a1f; }
+  .dot { width: 8px; height: 8px; border-radius: 999px; background: #c2cbc5; display:inline-block; flex:none; margin-top: 5px; }
+  .dot.ok { background: #1fae7e; }
+  .connect { margin-top: 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); padding: 2px 14px; }
+  .connect summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); padding: 11px 0; list-style: none; display:flex; align-items:center; gap: 9px; }
+  .connect summary::-webkit-details-marker { display:none; }
+  .connect summary .dot { margin-top: 0; }
+  .connect[open] summary { color: var(--ink); border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+  .connect-hint { font-size: 12.5px; color: var(--muted); margin: 3px 0 9px; line-height: 1.6; }
+  .connect-hint code { background:#e7ecea; padding: 1px 6px; border-radius: 5px; font-size: 11.5px; }
+  .connect .actions { margin-top: 10px; margin-bottom: 7px; align-items: center; }
+  .gsi-btn { background:#fff; color:#3c4043; border:1px solid #dadce0; font-weight:500; gap:9px; }
+  .gsi-btn:hover:not(:disabled) { background:#f7f8f8; }
+  .gsi-ico { width:18px; height:18px; display:grid; place-items:center; }
+  .gsi-ico svg { width:18px; height:18px; display:block; }
+  .signed { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color: var(--accent); background: var(--accent-soft); padding:6px 11px; border-radius:7px; }
+  .subconnect { margin-top: 13px; border-top: 1px solid var(--border); padding-top: 5px; }
+  .subconnect summary { cursor:pointer; font-size:12px; font-weight:500; color: var(--muted); padding: 9px 0; list-style:none; }
+  .subconnect summary::-webkit-details-marker { display:none; }
+  .subconnect[open] summary { color: var(--ink); }
+
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(16px); background: #14181b; color:#fff; padding: 11px 18px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; box-shadow: 0 12px 30px -8px rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="mark">OR</div>
+        <div class="titles">
+          <h1>Opportunity Roundup</h1>
+          <p>Turn rough notes into a WhatsApp line + sign-up form</p>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div class="badge">Live</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <!-- LEFT COLUMN -->
+      <div>
+        <!-- Step 1: describe -->
+        <section class="card">
+          <h2><span class="step">1</span> Describe the opportunity</h2>
+          <p class="hint">Speak or type a rough description — date, place, activity, who it's with. Don't worry about wording; it gets tidied up.</p>
+
+          <textarea id="notes" placeholder="e.g. gardening and nature day with Project Abundance in Peterborough, Saturday 12 July 10am till 2pm, planting and a bit of foraging, good for anyone who likes being outdoors"></textarea>
+
+          <div class="mic-wrap">
+            <button class="mic" id="micBtn" title="Dictate" aria-label="Dictate with your voice">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            </button>
+            <span class="mic-label" id="micLabel" role="status" aria-live="polite">Tap to dictate</span>
+          </div>
+
+          <div class="chips" aria-label="Example inputs">
+            <span class="chips-lbl">Try an example</span>
+            <button class="chip" data-ex="gardening and nature day with Project Abundance in Peterborough, Saturday 12 July 10am-2pm, planting and foraging, relaxed outdoors day">Gardening day</button>
+            <button class="chip" data-ex="outdoor farm experience at Hope Farm in Girton on Wednesday 16 July, 11am, looking after animals and feeding the goats with the farm team">Farm visit</button>
+            <button class="chip" data-ex="exploring creative careers with Aspiring Creatives, Thursday 24 July 1pm in Cambridge, meet working artists and designers and try a short workshop">Creative careers</button>
+          </div>
+
+          <div class="actions">
+            <button class="btn-primary" id="draftBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l1.8 5.4a2 2 0 0 0 1.3 1.3L20.5 11l-5.4 1.8a2 2 0 0 0-1.3 1.3L12 19.5l-1.8-5.4a2 2 0 0 0-1.3-1.3L3.5 11l5.4-1.8a2 2 0 0 0 1.3-1.3z"/></svg>Draft it</button>
+            <button class="btn-ghost" id="clearBtn">Clear</button>
+          </div>
+        </section>
+
+        <!-- Step 2: review fields -->
+        <section class="card">
+          <h2><span class="step">2</span> Review the details</h2>
+          <p class="hint">Auto-filled from your notes. Tweak anything — the outputs update live.</p>
+
+          <label class="fld">Emoji</label>
+          <div class="emoji-pick" id="emojiPick"></div>
+
+          <div class="row2">
+            <div>
+              <label class="fld" for="fName">Name of opportunity</label>
+              <input type="text" id="fName" placeholder="e.g. Project Abundance">
+            </div>
+            <div>
+              <label class="fld" for="fOne">One-liner (for WhatsApp)</label>
+              <input type="text" id="fOne" placeholder="e.g. Gardening and nature day in Peterborough">
+            </div>
+          </div>
+
+          <div class="row2">
+            <div>
+              <label class="fld" for="fWhen">When</label>
+              <input type="text" id="fWhen" placeholder="e.g. Sat 12 July, 10am–2pm">
+            </div>
+            <div>
+              <label class="fld" for="fWhere">Where</label>
+              <input type="text" id="fWhere" placeholder="e.g. Peterborough">
+            </div>
+          </div>
+
+          <label class="fld" for="fWhat">What they'll be doing</label>
+          <input type="text" id="fWhat" placeholder="e.g. Planting, foraging and a relaxed day outdoors">
+
+          <div class="row2">
+            <div>
+              <label class="fld" for="fWho">Who it's with</label>
+              <input type="text" id="fWho" placeholder="e.g. The Project Abundance team">
+            </div>
+            <div>
+              <label class="fld" for="fLink">Google Form link</label>
+              <input type="text" id="fLink" placeholder="https://forms.gle/…">
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn-ghost" id="addRound" style="flex:1"><svg class="ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add to roundup</button>
+            <button class="btn-ghost" id="saveOpp" style="flex:1"><svg class="ic" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Save for reuse</button>
+          </div>
+        </section>
+
+        <!-- Saved opportunities library -->
+        <section class="card">
+          <h2><span class="step"><svg class="ic" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span> Saved opportunities <span class="ru-count" id="libCount" style="margin-left:auto"></span></h2>
+          <p class="hint">Reuse the ones that come round often — load, tweak, and re-add. Sorted by date, soonest first.</p>
+          <div id="libList"></div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div>
+        <!-- Step 3: outputs -->
+        <section class="card">
+          <h2><span class="step">3</span> Copy-paste ready</h2>
+          <p class="hint">Drop the line into WhatsApp and the blurb at the top of the Google Form.</p>
+
+          <div class="out">
+            <div class="out-head">
+              <span class="lbl"><svg class="ic" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.7 8.7 0 0 1-3.8-.9L3 20.5l1.5-5.2a8.4 8.4 0 0 1-.9-3.8A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>WhatsApp line <small>· for the channel</small></span>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="copy-state" id="waCopied">Copied ✓</span>
+                <button class="btn-ghost btn-sm icon-only" id="shareWa" title="Share to WhatsApp" aria-label="Share this line to WhatsApp"><svg class="ic" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.7 8.7 0 0 1-3.8-.9L3 20.5l1.5-5.2a8.4 8.4 0 0 1-.9-3.8A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg></button>
+                <button class="btn-ghost btn-sm" id="copyWa">Copy</button>
+              </div>
+            </div>
+            <div class="wa-body">
+              <div class="wa-chat-head">
+                <span class="wa-av" id="waAv">YO</span>
+                <div class="wa-meta"><b class="wa-chan">Youth Opportunities</b><small>community channel</small></div>
+              </div>
+              <div class="wa-scroll">
+                <div class="wa-bubble" id="waPreview"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="out">
+            <div class="out-head">
+              <span class="lbl"><svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Form description <small>· top of the form</small></span>
+              <div style="display:flex;align-items:center;gap:10px">
+                <span class="copy-state" id="blurbCopied">Copied ✓</span>
+                <button class="btn-ghost btn-sm" id="copyBlurb">Copy</button>
+              </div>
+            </div>
+            <div class="blurb-body">
+              <div class="blurb" id="blurbPreview"></div>
+            </div>
+          </div>
+
+          <!-- Create the Google Form -->
+          <div class="gform">
+            <button class="btn-primary full" id="createForm"><svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>Create the Google Form &amp; get the link</button>
+
+            <div class="gform-result" id="gformResult" role="status" aria-live="polite" hidden>
+              <span class="dot ok"></span>
+              <div class="gres-text" id="gresText"></div>
+            </div>
+
+            <details class="connect" id="connectBox">
+              <summary><span class="dot" id="connDot"></span> <span id="connLabel">Connect your Google account</span></summary>
+
+              <p class="connect-hint">Press <b>Sign in with Google</b> and the tool creates the form in your Drive — no copy-paste, nothing to fill in.</p>
+              <p class="connect-hint" id="setupNote" hidden>⚙️ <b>First-time setup (once for the whole tool):</b> this needs a Google OAuth Client ID set in <code>index.html</code> (the <code>GOOGLE_CLIENT_ID</code> line). Free, ~5 min — see <code>apps-script/SETUP-OAUTH.md</code>, or send your Client ID to whoever set this up. After that, this button just works for everyone.</p>
+              <div class="actions">
+                <button class="gsi-btn btn-sm" id="gsiBtn" disabled>
+                  <span class="gsi-ico"><svg viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.71-1.57 2.68-3.89 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.82.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg></span>
+                  Sign in with Google
+                </button>
+                <span class="signed" id="signedState" hidden>✓ Signed in — <button class="btn-link btn-sm" id="signOut" style="padding:0 2px">sign out</button></span>
+              </div>
+
+              <details class="subconnect" id="advBox">
+                <summary>Advanced: use an Apps Script URL instead (also auto-links responses to a Sheet)</summary>
+                <label class="fld" for="scriptUrl">Apps Script web app URL</label>
+                <input type="text" id="scriptUrl" placeholder="https://script.google.com/macros/s/…/exec">
+                <div class="actions">
+                  <button class="btn-ghost btn-sm" id="saveScript">Save</button>
+                  <button class="btn-link btn-sm" id="forgetScript">Forget</button>
+                </div>
+              </details>
+            </details>
+          </div>
+
+        </section>
+
+        <!-- Roundup builder -->
+        <section class="card">
+          <h2><span class="step"><svg class="ic" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3.5" y1="6" x2="3.51" y2="6"/><line x1="3.5" y1="12" x2="3.51" y2="12"/><line x1="3.5" y1="18" x2="3.51" y2="18"/></svg></span> Build &amp; send roundup <span class="ru-count" id="ruCount" style="margin-left:auto"></span></h2>
+          <p class="hint">Collect opportunities, reorder or edit them, preview the whole post, then send it to WhatsApp.</p>
+          <div id="ruList"></div>
+          <div class="actions">
+            <button class="btn-primary" id="shareRound"><svg class="ic" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.7 8.7 0 0 1-3.8-.9L3 20.5l1.5-5.2a8.4 8.4 0 0 1-.9-3.8A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>Share to WhatsApp</button>
+            <button class="btn-ghost" id="copyRound">Copy message</button>
+            <button class="btn-ghost" id="clearRound">Clear</button>
+          </div>
+
+          <div class="out" id="ruPreviewWrap" style="margin-top:15px" hidden>
+            <div class="out-head"><span class="lbl"><svg class="ic" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.7 8.7 0 0 1-3.8-.9L3 20.5l1.5-5.2a8.4 8.4 0 0 1-.9-3.8A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>Full message preview</span></div>
+            <div class="wa-body">
+              <div class="wa-chat-head"><span class="wa-av">YO</span><div class="wa-meta"><b class="wa-chan">Youth Opportunities</b><small>community channel</small></div></div>
+              <div class="wa-scroll"><div class="wa-bubble" id="ruPreview"></div></div>
+            </div>
+          </div>
+
+          <details class="connect" id="ruSettings">
+            <summary><svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Roundup message settings</summary>
+            <label class="fld" for="setChan">Channel name (shown in the preview)</label>
+            <input type="text" id="setChan" placeholder="Youth Opportunities">
+            <label class="fld" for="setIntro">Opening line(s)</label>
+            <textarea id="setIntro" style="min-height:58px"></textarea>
+            <label class="fld" for="setOutro">Closing line</label>
+            <textarea id="setOutro" style="min-height:44px"></textarea>
+          </details>
+        </section>
+
+        <!-- Forms created -->
+        <section class="card">
+          <h2><span class="step"><svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span> Forms you've created <span class="ru-count" id="formsCount" style="margin-left:auto"></span></h2>
+          <p class="hint">Each form collects sign-ups. Open it to view responses or link a Google Sheet.</p>
+          <div id="formsList"></div>
+        </section>
+
+        <!-- Reference -->
+        <section class="card">
+          <h2><span class="step"><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 13l2 2 4-4"/></svg></span> Standard form questions</h2>
+          <p class="hint">Every form uses the same six — add these under the blurb.</p>
+          <ul class="qlist">
+            <li><span class="q">1</span> Full name</li>
+            <li><span class="q">2</span> Email address</li>
+            <li><span class="q">3</span> Phone number</li>
+            <li><span class="q">4</span> Do you want to attend?</li>
+            <li><span class="q">5</span> Are you bringing someone?</li>
+            <li><span class="q">6</span> Do you need transport support?</li>
+          </ul>
+          <p class="note">Responses feed into your Google Sheet for triage and follow-up.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function(){
+    "use strict";
+    const $ = id => document.getElementById(id);
+
+    // ========================================================================
+    //  CONFIG — set this ONCE, then everyone just presses "Sign in with Google".
+    //  Google requires every sign-in button to have a Client ID; this is it.
+    //  Create one free (~5 min) following apps-script/SETUP-OAUTH.md and paste
+    //  it below. It is NOT a secret — it's designed to live in the page.
+    const GOOGLE_CLIENT_ID = "399156502535-59oa56g2831niir5187q6jpbal0e9l7c.apps.googleusercontent.com";
+    // ========================================================================
+
+    // ---------- Emoji keyword map ----------
+    const EMOJI_RULES = [
+      { e:"🌱", k:["garden","plant","nature","grow","forag","allotment","green","seed","wildlife"] },
+      { e:"🐄", k:["farm","animal","goat","cow","sheep","chicken","barn","livestock"] },
+      { e:"🎨", k:["creative","art","paint","draw","design","craft","illustrat"] },
+      { e:"🎭", k:["drama","theatre","theater","acting","perform","stage"] },
+      { e:"🎵", k:["music","sing","song","band","instrument","choir","dj"] },
+      { e:"🎬", k:["film","video","movie","media","camera","photo","photograph"] },
+      { e:"💻", k:["tech","cod","comput","digital","robot","game dev","software","app"] },
+      { e:"🔬", k:["science","lab","stem","experiment","chemistry","biology"] },
+      { e:"🍳", k:["cook","food","bake","kitchen","chef","culinary","meal"] },
+      { e:"⚽", k:["sport","football","basketball","fitness","gym","athlet","rugby","netball"] },
+      { e:"🚣", k:["boat","sail","kayak","canoe","row","paddle","water sport"] },
+      { e:"🥾", k:["hike","walk","trek","camp","adventure","outdoor","climb","ramble"] },
+      { e:"🚴", k:["bike","cycle","cycling","bmx"] },
+      { e:"🔨", k:["build","construct","carpentry","wood","diy","joinery","trades"] },
+      { e:"💼", k:["business","career","entrepreneur","finance","money","work experience","employ"] },
+      { e:"📚", k:["book","write","story","read","poetry","journal","literature"] },
+      { e:"🧵", k:["fashion","sew","textile","knit","clothes","tailor"] },
+      { e:"💚", k:["wellbeing","mindful","mental","health","wellness","therap"] },
+      { e:"🤝", k:["volunteer","community","charity","help","mentor"] }
+    ];
+    const PALETTE = ["✨","🌱","🐄","🎨","🎭","🎵","🎬","💻","🔬","🍳","⚽","🚣","🥾","🚴","🔨","💼","📚","🧵","💚","🤝","🌟","🎯"];
+
+    function pickEmoji(text){
+      const t = text.toLowerCase();
+      for(const r of EMOJI_RULES){ if(r.k.some(w => t.includes(w))) return r.e; }
+      return "✨";
+    }
+
+    // ---------- Parsing helpers ----------
+    const MONTHS = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+    const DAYS = "(?:mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)";
+
+    const reDate = new RegExp(
+      "((?:next\\s+)?(?:"+DAYS+")?\\s*\\d{1,2}(?:st|nd|rd|th)?\\s+"+MONTHS+"|"+
+      MONTHS+"\\s+\\d{1,2}(?:st|nd|rd|th)?|"+
+      "(?:next\\s+)?"+DAYS+"|\\d{1,2}\\/\\d{1,2}(?:\\/\\d{2,4})?)","i");
+    const reTime = /(\d{1,2}(?::\d{2})?\s*(?:am|pm)(?:\s*(?:-|–|—|to|till|until|til)\s*\d{1,2}(?::\d{2})?\s*(?:am|pm)?)?|\d{1,2}(?::\d{2})\s*(?:-|–|—|to|till|until)\s*\d{1,2}(?::\d{2}))/i;
+    const reAction = /\b(meet|try|make|learn|build|explor|creat|help|visit|see|cook|plant|grow|play|design|join|discover|experienc|tour|taste|paint|draw|writ|sing|perform|volunteer|look|feed|care)\w*\b/i;
+
+    function escapeReg(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }
+    function capFirst(s){ s=(s||"").trim(); return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+    function titleCase(s){
+      return s.replace(/\w[^\s\-]*/g, w => {
+        const lw = w.toLowerCase();
+        if(["am","pm"].includes(lw)) return lw;
+        return w.charAt(0).toUpperCase()+w.slice(1);
+      });
+    }
+    function cleanTime(s){
+      return s.replace(/\s*(?:-|–|—|to|till|until|til)\s*/gi,"–")
+              .replace(/(\d)\s*(am|pm)/gi,"$1$2")
+              .replace(/\s+/g," ").trim();
+    }
+    function splitClauses(text){
+      return text.split(/[,;]+|(?:\.\s)/).map(s=>s.trim()).filter(Boolean);
+    }
+    function isDateClause(c){
+      const left = c.replace(reDate," ").replace(reTime," ").replace(/\b(on|at|from)\b/gi," ").replace(/[^a-z]/gi,"");
+      return left.length <= 2;
+    }
+
+    function extractWhen(text){
+      const t = text.replace(/\s+/g," ");
+      const d = t.match(reDate);
+      const tm = t.match(reTime);
+      let parts = [];
+      if(d) parts.push(titleCase(d[0].trim()));
+      if(tm) parts.push(cleanTime(tm[0]));
+      return parts.join(", ");
+    }
+
+    function extractWhere(text, name){
+      // prefer "in <Place>", then "near", then "at" (since "at" often precedes the org)
+      for(const prep of ["in","near","at"]){
+        const m = text.match(new RegExp("\\b"+prep+"\\s+([A-Z][\\w'.-]+(?:\\s+[A-Z][\\w'.-]+){0,2})"));
+        if(m){
+          const cand = m[1].trim().replace(/[,.]+$/,"");
+          if(new RegExp("^(?:"+MONTHS+"|"+DAYS+")","i").test(cand)) continue;
+          if(name && cand.toLowerCase() === name.toLowerCase()) continue; // org is not a place
+          return cand;
+        }
+      }
+      // lowercase fallback: "in peterborough"
+      const m2 = text.match(/\bin\s+([a-z][a-z'.-]+(?:\s+[a-z][a-z'.-]+){0,1})/i);
+      if(m2){
+        const cand = m2[1].trim();
+        if(!new RegExp("^(?:"+MONTHS+"|"+DAYS+"|the\\b|a\\b)","i").test(cand)) return titleCase(cand);
+      }
+      return "";
+    }
+
+    function extractName(text){
+      // "with X", "by X", "run by X"
+      let m = text.match(/\b(?:run by|hosted by|with|by|from)\s+([A-Z][\w'&.-]+(?:\s+[A-Z][\w'&.-]+){0,3})/);
+      if(m) return tidyName(m[1]);
+      // org-type keyword: "<Caps> Farm/Project/Studio/Trust/Centre/CIC…"
+      m = text.match(/\b([A-Z][\w'&.-]+(?:\s+[A-Z][\w'&.-]+){0,2}\s+(?:Farm|Project|Studio|Trust|Centre|Center|CIC|Academy|Foundation|Club|Collective|Co|Company|Theatre|Gallery))\b/);
+      if(m) return tidyName(m[0]);
+      // "at <Place>" proper noun fallback
+      m = text.match(/\bat\s+([A-Z][\w'&.-]+(?:\s+[A-Z][\w'&.-]+){0,2})/);
+      if(m && !new RegExp("^(?:"+MONTHS+"|"+DAYS+")","i").test(m[1])) return tidyName(m[1]);
+      return "";
+    }
+    function tidyName(s){ return s.replace(/\s+/g," ").replace(/[,.\s]+$/,"").trim(); }
+
+    function extractWho(text, name){
+      // explicit "with (the) … team/group/staff/crew/mentors"
+      const m = text.match(/\bwith\s+((?:the\s+)?[A-Za-z][\w'&-]*(?:\s+[A-Za-z][\w'&-]*){0,3}\s+(?:team|group|staff|crew|mentors?|volunteers?|coaches?|leaders?))\b/i);
+      if(m) return capFirst(m[1].trim());
+      return name ? ("The "+name+" team") : "";
+    }
+
+    // The detailed "what they'll be doing" — the action-y clause, minus any trailing "with …"
+    function extractWhat(clauses){
+      const cands = [];
+      clauses.forEach((c,i)=>{
+        if(isDateClause(c)) return;
+        if(/\b\w+ing\b/i.test(c) || reAction.test(c)){
+          const cl = c.replace(/\s*\bwith\s+(?:the\s+)?[\w'&\s-]+$/i,"").trim();
+          if(cl) cands.push({ i, len: cl.length, text: cl });
+        }
+      });
+      if(!cands.length) return "";
+      const later = cands.filter(c=>c.i>0);
+      const pool = (later.length?later:cands).sort((a,b)=>b.len-a.len);
+      return capFirst(pool[0].text);
+    }
+
+    // The short WhatsApp headline — first clause, minus org / place / date
+    function buildHeadline(clauses, f){
+      let h = clauses[0] || "";
+      if(f.name)  h = h.replace(new RegExp("\\s*\\b(?:run by|hosted by|with|at|by|from)\\s+"+escapeReg(f.name)+"\\b","i")," ");
+      if(f.where) h = h.replace(new RegExp("\\s*\\b(?:in|at|near)\\s+"+escapeReg(f.where)+"\\b","i")," ");
+      h = h.replace(reDate," ").replace(reTime," ");
+      h = h.replace(/\b(?:on|in|at|with|from)\b\s*$/i," ").replace(/\s+/g," ").trim();
+      h = h.replace(/^[-–,\s]+|[-–,\s]+$/g,"").trim();
+      return capFirst(h);
+    }
+
+    function buildOneLiner(headline, what, where){
+      let base = (headline || what || "").replace(/[.]+$/,"").trim();
+      if(!base) return where ? ("Day out in "+where) : "";
+      let tail = (where && !base.toLowerCase().includes(where.toLowerCase())) ? (" in "+where) : "";
+      return capFirst(base) + tail;
+    }
+
+    // ---------- State + saved data ----------
+    const state = { emoji:"✨", name:"", one:"", when:"", where:"", what:"", who:"", link:"" };
+    function load(k, def){ try{ const v = JSON.parse(localStorage.getItem(k)); return (v===null||v===undefined) ? def : v; }catch(e){ return def; } }
+    function store(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+    function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+    let roundup = load("or_roundup", []);
+    let library = load("or_library", []);
+    let forms   = load("or_forms", []);
+    const settings = Object.assign({
+      channel: "Youth Opportunities",
+      intro: "🌟 Opportunity Roundup\nHere's what's coming up — tap a link to sign up 👇",
+      outro: "See something you like? Sign up and we'll be in touch. 💚"
+    }, load("or_settings", {}));
+
+    function currentOpp(){ return { emoji:state.emoji, name:state.name, one:state.one, when:state.when, where:state.where, what:state.what, who:state.who, link:state.link }; }
+
+    // best-effort date for sorting saved opportunities
+    const MONTHIDX = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11 };
+    function parseWhenDate(s){
+      if(!s) return null;
+      const m = s.toLowerCase().match(/(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/);
+      if(!m) return null;
+      const day = +m[1], mon = MONTHIDX[m[2]], now = new Date();
+      let d = new Date(now.getFullYear(), mon, day);
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if(d < todayStart) d = new Date(now.getFullYear()+1, mon, day);
+      return d.getTime();
+    }
+
+    // ---------- Emoji picker ----------
+    function renderEmojiPick(){
+      const wrap = $("emojiPick"); wrap.innerHTML="";
+      PALETTE.forEach(e=>{
+        const b = document.createElement("button");
+        b.className = "ebtn" + (e===state.emoji?" sel":"");
+        b.textContent = e; b.type="button";
+        b.setAttribute("aria-label","Use emoji "+e);
+        b.onclick = ()=>{ state.emoji=e; renderEmojiPick(); render(); };
+        wrap.appendChild(b);
+      });
+    }
+
+    // ---------- Field <-> state sync ----------
+    const FIELD_MAP = { fName:"name", fOne:"one", fWhen:"when", fWhere:"where", fWhat:"what", fWho:"who", fLink:"link" };
+    function fieldsToState(){
+      for(const id in FIELD_MAP) state[FIELD_MAP[id]] = $(id).value.trim();
+    }
+    function stateToFields(){
+      for(const id in FIELD_MAP) $(id).value = state[FIELD_MAP[id]];
+    }
+
+    // ---------- Draft from notes ----------
+    // Strip speech fillers ("um", "uh", "erm", "ahh", "hmm"…) and tidy doubled words/spacing.
+    // Conservative on purpose — only removes non-lexical disfluencies so meaning is never lost.
+    const FILLERS = /\b(?:u+[hm]+|e+r+m*|a+h+|hm+|mm+|mhm)\b/gi;
+    function cleanSpeech(text){
+      if(!text) return text;
+      let t = text.replace(FILLERS, " ");
+      t = t.replace(/\b([a-z]+)(\s+\1\b)+/gi, "$1");   // "the the" -> "the"
+      t = t.replace(/\s+([,.;!?])/g, "$1");
+      t = t.replace(/\s{2,}/g, " ").trim();
+      return t;
+    }
+    window.cleanSpeech = cleanSpeech;
+
+    function draft(){
+      const raw = $("notes").value.trim();
+      if(!raw){ toast("Type or dictate a description first"); return; }
+      const text = cleanSpeech(raw);            // ignore filler words when extracting
+      const clauses = splitClauses(text);
+      state.emoji = pickEmoji(text);
+      state.name  = extractName(text);
+      state.when  = extractWhen(text);
+      state.where = extractWhere(text, state.name);
+      const headline = buildHeadline(clauses, state);
+      state.what  = extractWhat(clauses) || headline;
+      state.who   = extractWho(text, state.name);
+      state.one   = buildOneLiner(headline, state.what, state.where);
+      stateToFields();
+      renderEmojiPick();
+      render();
+      toast("Drafted — check the details");
+    }
+
+    // ---------- Output builders ----------
+    function waText(f){
+      const name = f.name || "Opportunity";
+      const one  = (f.one||"").replace(/\.\s*$/,"");
+      const link = f.link || "[Link]";
+      let s = f.emoji + " *" + name + ".*";
+      if(one) s += " " + one + ".";
+      s += " " + link;
+      return s;
+    }
+    function waHTML(f){
+      const name = escapeHtml(f.name || "Opportunity");
+      const one  = escapeHtml((f.one||"").replace(/\.\s*$/,""));
+      const link = f.link ? '<span class="link">'+escapeHtml(f.link)+'</span>' : '<span class="link">[Link]</span>';
+      let s = f.emoji + " <b>" + name + ".</b>";
+      if(one) s += " " + one + ".";
+      s += " " + link;
+      return s;
+    }
+    function blurbText(f){
+      const name = f.name || "This opportunity";
+      let head = name;
+      if(f.one) head += " — " + f.one.replace(/\.\s*$/,"");
+      head += ".";
+      const lines = [head, ""];
+      if(f.what)  lines.push("What: " + f.what.replace(/\.\s*$/,"") + ".");
+      if(f.when)  lines.push("When: " + f.when + ".");
+      if(f.where) lines.push("Where: " + f.where + ".");
+      if(f.who)   lines.push("Who with: " + f.who.replace(/\.\s*$/,"") + ".");
+      lines.push("");
+      lines.push("Fill in the quick form below to let us know if you'd like to come along.");
+      return lines.join("\n");
+    }
+    function blurbHTML(f){
+      const name = escapeHtml(f.name || "This opportunity");
+      let head = "<b>"+name+"</b>";
+      if(f.one) head += " — " + escapeHtml(f.one.replace(/\.\s*$/,""));
+      head += ".";
+      let html = "<span class='meta'>"+head+"</span><br>";
+      const row = (lbl,val)=> val ? "<span class='meta'><b>"+lbl+":</b> "+escapeHtml(val.replace(/\.\s*$/,""))+".</span>" : "";
+      html += row("What", f.what);
+      html += row("When", f.when);
+      html += row("Where", f.where);
+      html += row("Who with", f.who);
+      html += "<br><span class='meta'>Fill in the quick form below to let us know if you'd like to come along.</span>";
+      return html;
+    }
+
+    function escapeHtml(s){ return (s||"").replace(/[&<>"']/g, c=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+
+    // ---------- Render ----------
+    function render(){
+      const hasAny = state.name || state.one || state.what || state.where;
+      if(hasAny){
+        $("waPreview").innerHTML = waHTML(state) + '<div class="wa-time">now ✓✓</div>';
+        $("blurbPreview").innerHTML = blurbHTML(state);
+      } else {
+        $("waPreview").innerHTML = '<span style="color:#667781">Your WhatsApp line will appear here…</span>';
+        $("blurbPreview").innerHTML = '<span style="color:#98a1a8">Your form description will appear here…</span>';
+      }
+      renderRoundup();
+    }
+
+    // small icon-button factory (accessible)
+    function iconBtn(label, enabled, onClick, svgInner, danger){
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ru-ic" + (danger ? " danger" : "");
+      b.setAttribute("aria-label", label); b.title = label;
+      b.disabled = !enabled;
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + svgInner + '</svg>';
+      if(enabled) b.onclick = onClick;
+      return b;
+    }
+    const IC = {
+      up: '<polyline points="18 15 12 9 6 15"/>',
+      down: '<polyline points="6 9 12 15 18 9"/>',
+      edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/>',
+      x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+      load: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+      plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+      copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'
+    };
+
+    function renderRoundup(){
+      const list = $("ruList");
+      $("ruCount").textContent = roundup.length ? roundup.length + (roundup.length===1?" item":" items") : "";
+      if(!roundup.length){
+        list.innerHTML = '<div class="empty">No opportunities yet. Draft one, then “Add to roundup”.</div>';
+        $("ruPreviewWrap").hidden = true;
+        return;
+      }
+      list.innerHTML = "";
+      roundup.forEach((r,i)=>{
+        const div = document.createElement("div"); div.className = "ru-item";
+        const t = document.createElement("div"); t.className = "txt"; t.textContent = r.line;
+        const ctr = document.createElement("div"); ctr.className = "ru-ctrls";
+        ctr.appendChild(iconBtn("Move up", i>0, ()=>swap(i,i-1), IC.up));
+        ctr.appendChild(iconBtn("Move down", i<roundup.length-1, ()=>swap(i,i+1), IC.down));
+        ctr.appendChild(iconBtn("Edit text", true, ()=>editItem(i,t), IC.edit));
+        ctr.appendChild(iconBtn("Remove", true, ()=>{ roundup.splice(i,1); persistRoundup(); }, IC.x, true));
+        div.appendChild(t); div.appendChild(ctr); list.appendChild(div);
+      });
+      $("ruPreviewWrap").hidden = false;
+      $("ruPreview").innerHTML = fullRoundupHTML() + '<div class="wa-time">now ✓✓</div>';
+    }
+    function swap(a,b){ const t = roundup[a]; roundup[a] = roundup[b]; roundup[b] = t; persistRoundup(); }
+    function persistRoundup(){ saveRoundup(); renderRoundup(); }
+    function editItem(i, tEl){
+      tEl.contentEditable = "true"; tEl.classList.add("editing"); tEl.focus();
+      // place caret at end
+      const sel = window.getSelection(); const rng = document.createRange(); rng.selectNodeContents(tEl); rng.collapse(false); sel.removeAllRanges(); sel.addRange(rng);
+      const finish = ()=>{ tEl.onblur = null; tEl.contentEditable = "false"; tEl.classList.remove("editing"); const v = tEl.textContent.trim(); if(v) roundup[i].line = v; persistRoundup(); };
+      tEl.onblur = finish;
+      tEl.onkeydown = (e)=>{ if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); tEl.blur(); } if(e.key === "Escape"){ tEl.textContent = roundup[i].line; tEl.blur(); } };
+    }
+    function saveRoundup(){ store("or_roundup", roundup); }
+    function fullRoundupHTML(){
+      const parts = [];
+      if(settings.intro) parts.push(waTextToHTML(settings.intro));
+      roundup.forEach(r => parts.push(waTextToHTML(r.line)));
+      if(settings.outro) parts.push(waTextToHTML(settings.outro));
+      return parts.join("<br><br>");
+    }
+    function updateChannelLabels(){ document.querySelectorAll(".wa-chan").forEach(el => el.textContent = settings.channel || "Youth Opportunities"); }
+
+    function shareWhatsApp(text){
+      if(!text){ toast("Nothing to share yet"); return; }
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+    }
+
+    // ---------- Saved opportunities library ----------
+    function renderLibrary(){
+      const list = $("libList");
+      $("libCount").textContent = library.length ? library.length + " saved" : "";
+      if(!library.length){ list.innerHTML = '<div class="empty">Nothing saved yet. Draft an opportunity, then “Save for reuse”.</div>'; return; }
+      const sorted = library.slice().sort((a,b)=> (a.date||Infinity) - (b.date||Infinity));
+      list.innerHTML = "";
+      sorted.forEach(o=>{
+        const div = document.createElement("div"); div.className = "ru-item";
+        const t = document.createElement("div"); t.className = "txt";
+        t.innerHTML = (o.emoji?escapeHtml(o.emoji)+" ":"") + "<b>" + escapeHtml(o.name||"Opportunity") + "</b>" + (o.one? " — " + escapeHtml(o.one):"") + (o.when? ' <span class="when-tag">'+escapeHtml(o.when)+'</span>':"");
+        const ctr = document.createElement("div"); ctr.className = "ru-ctrls";
+        ctr.appendChild(iconBtn("Load into form", true, ()=>loadOpp(o), IC.load));
+        ctr.appendChild(iconBtn("Add to roundup", true, ()=>addOppToRoundup(o), IC.plus));
+        ctr.appendChild(iconBtn("Delete saved", true, ()=>{ library = library.filter(x=>x.id!==o.id); store("or_library",library); renderLibrary(); }, IC.x, true));
+        div.appendChild(t); div.appendChild(ctr); list.appendChild(div);
+      });
+    }
+    function saveOpp(){
+      if(!(state.name || state.one)){ toast("Draft an opportunity first"); return; }
+      const o = currentOpp(); o.id = uid(); o.date = parseWhenDate(o.when);
+      library = library.filter(x => (x.name||"").toLowerCase() !== (o.name||"").toLowerCase()); // de-dupe by name
+      library.unshift(o); store("or_library", library); renderLibrary();
+      toast("Saved for reuse");
+    }
+    function loadOpp(o){
+      Object.assign(state, { emoji:o.emoji||"✨", name:o.name||"", one:o.one||"", when:o.when||"", where:o.where||"", what:o.what||"", who:o.who||"", link:o.link||"" });
+      stateToFields(); renderEmojiPick(); render();
+      window.scrollTo({ top:0, behavior:"smooth" });
+      toast("Loaded — tweak and reuse");
+    }
+    function addOppToRoundup(o){ roundup.push({ id:uid(), line: waText(o), name:o.name }); persistRoundup(); toast("Added to roundup"); }
+
+    // ---------- Forms you've created ----------
+    function renderForms(){
+      const list = $("formsList");
+      $("formsCount").textContent = forms.length ? forms.length + (forms.length===1?" form":" forms") : "";
+      if(!forms.length){ list.innerHTML = '<div class="empty">No forms yet. Draft an opportunity and “Create the Google Form”.</div>'; return; }
+      list.innerHTML = "";
+      forms.forEach(f=>{
+        const div = document.createElement("div"); div.className = "ru-item";
+        const t = document.createElement("div"); t.className = "txt";
+        let links = '<a href="'+escapeHtml(f.responder)+'" target="_blank" rel="noopener">Open form ↗</a>';
+        if(f.edit)  links += ' · <a href="'+escapeHtml(f.edit)+'" target="_blank" rel="noopener">Responses &amp; link a Sheet ↗</a>';
+        if(f.sheet) links += ' · <a href="'+escapeHtml(f.sheet)+'" target="_blank" rel="noopener">Responses sheet ↗</a>';
+        t.innerHTML = "<b>" + escapeHtml(f.name||"Form") + "</b><div class='form-links'>" + links + "</div>";
+        const ctr = document.createElement("div"); ctr.className = "ru-ctrls";
+        ctr.appendChild(iconBtn("Copy form link", true, ()=>{ copy(f.responder); toast("Form link copied"); }, IC.copy));
+        ctr.appendChild(iconBtn("Remove from list", true, ()=>{ forms = forms.filter(x=>x.id!==f.id); store("or_forms",forms); renderForms(); }, IC.x, true));
+        div.appendChild(t); div.appendChild(ctr); list.appendChild(div);
+      });
+    }
+    function recordForm(name, responder, edit, sheet){ forms.unshift({ id:uid(), name:name||"Form", responder:responder, edit:edit||"", sheet:sheet||"", at:Date.now() }); store("or_forms", forms); renderForms(); }
+
+    function waTextToHTML(line){
+      let h = escapeHtml(line);
+      h = h.replace(/\*([^*]+)\*/g, "<b>$1</b>");
+      h = h.replace(/(https?:\/\/[^\s]+|\[Link\])/g, '<span class="link">$1</span>');
+      return h;
+    }
+    function fullRoundupText(){
+      const body = roundup.map(r=>r.line).join("\n\n");
+      return (settings.intro ? settings.intro + "\n\n" : "") + body + (settings.outro ? "\n\n" + settings.outro : "");
+    }
+
+    // ---------- Copy ----------
+    async function copy(text, stateEl){
+      try{
+        await navigator.clipboard.writeText(text);
+      }catch(e){
+        const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select();
+        try{ document.execCommand("copy"); }catch(_){} document.body.removeChild(ta);
+      }
+      if(stateEl){ stateEl.classList.add("show"); setTimeout(()=>stateEl.classList.remove("show"),1600); }
+    }
+
+    // ---------- Toast ----------
+    let toastT;
+    function toast(msg){
+      const el=$("toast"); el.textContent=msg; el.classList.add("show");
+      clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),2200);
+    }
+
+    // Dictation lives in a separate module script (on-device Whisper + Web Speech fallback).
+
+    // ---------- Create Google Form ----------
+    const SCRIPT_KEY = "or_script_url";
+    const FORMS_SCOPE = "https://www.googleapis.com/auth/forms.body";
+    function getScriptUrl(){ try{ return localStorage.getItem(SCRIPT_KEY)||""; }catch(e){ return ""; } }
+    function setScriptUrl(u){ try{ u ? localStorage.setItem(SCRIPT_KEY,u) : localStorage.removeItem(SCRIPT_KEY); }catch(e){} }
+    function getClientId(){ return (GOOGLE_CLIENT_ID || "").trim(); }
+
+    function formTitle(f){ return (f.name ? f.name : "Opportunity") + " — sign-up"; }
+
+    function showGformResult(html, isErr){
+      const box = $("gformResult");
+      box.hidden = false;
+      box.classList.toggle("err", !!isErr);
+      box.querySelector(".dot").classList.toggle("ok", !isErr);
+      $("gresText").innerHTML = html;
+    }
+    function updateConnStatus(){
+      const cid = getClientId(), url = getScriptUrl();
+      $("connDot").classList.toggle("ok", signedIn() || !!cid || !!url);
+      $("connLabel").textContent = signedIn() ? "Signed in with Google"
+        : (cid ? "Ready — press Sign in with Google" : (url ? "Apps Script connected" : "Sign-in not set up yet"));
+      const note = $("setupNote"); if(note) note.hidden = !!cid;   // explain the disabled button only when no Client ID
+    }
+
+    // ----- Google sign-in (Identity Services, client-side — no backend) -----
+    let tokenClient = null, accessToken = null, tokenExp = 0, pendingCreate = false;
+    function gisReady(){ return !!(window.google && google.accounts && google.accounts.oauth2); }
+    function whenGisReady(cb){
+      if(gisReady()) return cb();
+      let n = 0; const t = setInterval(()=>{ if(gisReady()){ clearInterval(t); cb(); } else if(++n > 60){ clearInterval(t); } }, 100);
+    }
+    function initTokenClient(){
+      const cid = getClientId();
+      $("gsiBtn").disabled = !(cid && gisReady());
+      if(!(cid && gisReady())){ tokenClient = null; return; }
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: cid,
+        scope: FORMS_SCOPE,
+        callback: (resp)=>{
+          if(resp && resp.access_token){
+            accessToken = resp.access_token;
+            tokenExp = Date.now() + ((resp.expires_in ? resp.expires_in*1000 : 3600000) - 60000);
+            $("signedState").hidden = false;
+            updateConnStatus();
+            if(pendingCreate){ pendingCreate = false; createViaApi(); }
+          } else {
+            pendingCreate = false;
+            showGformResult("Sign-in didn't complete" + (resp && resp.error ? ": "+escapeHtml(resp.error) : "") + ".", true);
+          }
+        }
+      });
+    }
+    function signedIn(){ return !!accessToken && Date.now() < tokenExp; }
+    function signIn(){
+      if(!tokenClient){ $("connectBox").open = true; toast("Sign-in needs a one-time Client ID — see SETUP-OAUTH.md"); return; }
+      tokenClient.requestAccessToken({ prompt: accessToken ? "" : "consent" });
+    }
+    function signOut(){
+      if(accessToken && gisReady()){ try{ google.accounts.oauth2.revoke(accessToken); }catch(e){} }
+      accessToken = null; tokenExp = 0; $("signedState").hidden = true; updateConnStatus(); toast("Signed out");
+    }
+
+    // ----- Forms API request bodies (the six standard questions) -----
+    function textItem(title, req, idx){ return { createItem: { item: { title: title, questionItem: { question: { required: !!req, textQuestion: { paragraph: false } } } }, location: { index: idx } } }; }
+    function choiceItem(title, opts, req, idx){ return { createItem: { item: { title: title, questionItem: { question: { required: !!req, choiceQuestion: { type: "RADIO", options: opts.map(v=>({ value: v })) } } } }, location: { index: idx } } }; }
+    function buildFormRequests(f){
+      return [
+        { updateFormInfo: { info: { description: blurbText(f) }, updateMask: "description" } },
+        textItem("Full name", true, 0),
+        textItem("Email address", true, 1),
+        textItem("Phone number", true, 2),
+        choiceItem("Do you want to attend?", ["Yes","No","Maybe"], true, 3),
+        choiceItem("Are you bringing someone?", ["No, just me","Yes, one other person","Yes, a few of us"], false, 4),
+        choiceItem("Do you need transport support?", ["Yes","No"], false, 5)
+      ];
+    }
+
+    async function createViaApi(){
+      const btn = $("createForm"), original = btn.textContent;
+      btn.disabled = true; btn.textContent = "Creating your form…"; $("gformResult").hidden = true;
+      try{
+        const title = formTitle(state);
+        const auth = { "Authorization": "Bearer " + accessToken, "Content-Type": "application/json" };
+        let r = await fetch("https://forms.googleapis.com/v1/forms", { method:"POST", headers: auth, body: JSON.stringify({ info: { title: title, documentTitle: title } }) });
+        if(!r.ok) throw new Error("Create failed (" + r.status + "). " + await r.text());
+        const form = await r.json();
+        r = await fetch("https://forms.googleapis.com/v1/forms/" + form.formId + ":batchUpdate", { method:"POST", headers: auth, body: JSON.stringify({ requests: buildFormRequests(state) }) });
+        if(!r.ok) throw new Error("Adding questions failed (" + r.status + "). " + await r.text());
+
+        state.link = form.responderUri;
+        $("fLink").value = form.responderUri;
+        render();
+        const editUrl = "https://docs.google.com/forms/d/" + form.formId + "/edit";
+        recordForm(state.name || "Opportunity", form.responderUri, editUrl, "");
+        showGformResult("<b>Form created in your Google account.</b> Link added to the line below. <a href='" + escapeHtml(editUrl) + "' target='_blank' rel='noopener'>Open to edit ↗</a>", false);
+        toast("Google Form created ✓");
+      }catch(err){
+        if(/\b401\b/.test(String(err.message))){ accessToken = null; tokenExp = 0; updateConnStatus(); }
+        showGformResult("Couldn't create the form: " + escapeHtml(String(err && err.message || err)) + " <a href='#' id='retryForm'>Try again</a>", true);
+        const rr = document.getElementById("retryForm"); if(rr) rr.onclick = (e)=>{ e.preventDefault(); createForm(); };
+        toast("Form creation failed");
+      }finally{ btn.disabled = false; btn.textContent = original; }
+    }
+
+    // ----- Fallback: Apps Script web app (also auto-links a Sheet) -----
+    async function createViaAppsScript(){
+      const url = getScriptUrl();
+      const btn = $("createForm"), original = btn.textContent;
+      btn.disabled = true; btn.textContent = "Creating your form…"; $("gformResult").hidden = true;
+      try{
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" }, // simple request → no CORS preflight
+          redirect: "follow",
+          body: JSON.stringify({ title: formTitle(state), description: blurbText(state) })
+        });
+        const data = await res.json();
+        if(!data || !data.ok || !data.responderUrl) throw new Error(data && data.error ? data.error : "Unexpected response");
+        state.link = data.responderUrl;
+        $("fLink").value = data.responderUrl;
+        render();
+        const editLink = data.editUrl ? ' <a href="'+escapeHtml(data.editUrl)+'" target="_blank" rel="noopener">Open to edit ↗</a>' : "";
+        const sheetLink = data.sheetUrl ? ' <a href="'+escapeHtml(data.sheetUrl)+'" target="_blank" rel="noopener">Responses sheet ↗</a>' : "";
+        recordForm(state.name || "Opportunity", data.responderUrl, data.editUrl, data.sheetUrl);
+        showGformResult("<b>Form created.</b> Link added to the line below." + editLink + sheetLink, false);
+        toast("Google Form created ✓");
+      }catch(err){
+        const msg = (err && err.message === "Failed to fetch")
+          ? "Couldn't reach the web app. Check the URL is the <b>/exec</b> link and deployed for “Anyone”."
+          : "Couldn't create the form: " + escapeHtml(String(err && err.message || err));
+        showGformResult(msg + ' <a href="#" id="retryForm">Try again</a>', true);
+        const r = document.getElementById("retryForm"); if(r) r.onclick = (e)=>{ e.preventDefault(); createForm(); };
+        toast("Form creation failed");
+      }finally{ btn.disabled = false; btn.textContent = original; }
+    }
+
+    // ----- Router: pick the available method -----
+    function createForm(){
+      if(!(state.name || state.what || state.where)){ toast("Draft an opportunity first"); return; }
+      $("gformResult").hidden = true;
+      if(signedIn()) return createViaApi();
+      if(getClientId()){ pendingCreate = true; signIn(); return; }   // sign in, then create
+      if(getScriptUrl()) return createViaAppsScript();
+      $("connectBox").open = true; toast("Sign-in needs a one-time setup — see SETUP-OAUTH.md");
+    }
+
+    // ---------- Wire up ----------
+    $("draftBtn").onclick = draft;
+    $("clearBtn").onclick = ()=>{
+      $("notes").value=""; for(const id in FIELD_MAP) $(id).value="";
+      Object.assign(state,{ emoji:"✨", name:"", one:"", when:"", where:"", what:"", who:"", link:"" });
+      renderEmojiPick(); render(); $("notes").focus();
+    };
+    $("notes").addEventListener("keydown",(e)=>{ if((e.metaKey||e.ctrlKey)&&e.key==="Enter") draft(); });
+
+    document.querySelectorAll(".chip").forEach(c=>{
+      c.onclick=()=>{ $("notes").value=c.getAttribute("data-ex"); draft(); };
+    });
+
+    for(const id in FIELD_MAP){
+      $(id).addEventListener("input",()=>{ state[FIELD_MAP[id]]=$(id).value.trim(); render(); });
+    }
+
+    $("copyWa").onclick = ()=>{ if(!(state.name||state.one)){ toast("Nothing to copy yet"); return; } copy(waText(state),$("waCopied")); };
+    $("copyBlurb").onclick = ()=>{ if(!(state.name||state.what||state.where)){ toast("Nothing to copy yet"); return; } copy(blurbText(state),$("blurbCopied")); };
+
+    $("shareWa").onclick = ()=>{ if(!(state.name||state.one)){ toast("Draft an opportunity first"); return; } shareWhatsApp(waText(state)); };
+
+    $("addRound").onclick = ()=>{
+      if(!(state.name||state.one)){ toast("Draft an opportunity first"); return; }
+      roundup.push({ id:uid(), line: waText(state), name: state.name });
+      persistRoundup();
+      toast("Added to roundup ("+roundup.length+")");
+    };
+    $("saveOpp").onclick = saveOpp;
+    $("copyRound").onclick = ()=>{ if(!roundup.length){ toast("Add some opportunities first"); return; } copy(fullRoundupText()); toast("Full message copied"); };
+    $("shareRound").onclick = ()=>{ if(!roundup.length){ toast("Add some opportunities first"); return; } shareWhatsApp(fullRoundupText()); };
+    $("clearRound").onclick = ()=>{ if(!roundup.length) return; if(!confirm("Clear all "+roundup.length+" item(s) from this roundup?")) return; roundup=[]; persistRoundup(); toast("Roundup cleared"); };
+
+    // roundup message settings
+    $("setChan").addEventListener("input", ()=>{ settings.channel = $("setChan").value.trim(); store("or_settings", settings); updateChannelLabels(); });
+    $("setIntro").addEventListener("input", ()=>{ settings.intro = $("setIntro").value; store("or_settings", settings); renderRoundup(); });
+    $("setOutro").addEventListener("input", ()=>{ settings.outro = $("setOutro").value; store("or_settings", settings); renderRoundup(); });
+
+    $("createForm").onclick = createForm;
+    $("saveScript").onclick = ()=>{
+      const u = $("scriptUrl").value.trim();
+      if(u && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(u)){
+        toast("That doesn't look like a /exec web app URL"); return;
+      }
+      setScriptUrl(u); updateConnStatus();
+      $("connectBox").open = false;
+      toast(u ? "Google connection saved" : "Connection cleared");
+    };
+    $("forgetScript").onclick = ()=>{ setScriptUrl(""); $("scriptUrl").value=""; updateConnStatus(); toast("Connection cleared"); };
+
+    $("gsiBtn").onclick = ()=>{ pendingCreate = false; signIn(); };
+    $("signOut").onclick = (e)=>{ e.preventDefault(); signOut(); };
+
+    // init
+    $("scriptUrl").value = getScriptUrl();
+    if(getScriptUrl()) $("advBox").open = true;
+    $("setChan").value = settings.channel;
+    $("setIntro").value = settings.intro;
+    $("setOutro").value = settings.outro;
+    updateConnStatus();
+    updateChannelLabels();
+    whenGisReady(initTokenClient);
+    renderEmojiPick();
+    renderLibrary();
+    renderForms();
+    render();
+  })();
+  </script>
+
+  <!-- Dictation engine: on-device Whisper (transformers.js) with a hardened Web Speech fallback -->
+  <script type="module">
+  (() => {
+    const micBtn = document.getElementById('micBtn');
+    const micLabel = document.getElementById('micLabel');
+    const notes = document.getElementById('notes');
+    if (!micBtn || !notes) return;
+
+    const setLabel = (t) => { if (micLabel) micLabel.textContent = t; };
+    const appendNotes = (text) => {
+      text = (text || '').trim();
+      if (!text) return;
+      const cur = notes.value.trim();
+      notes.value = cur ? (cur + ' ' + text) : text;
+    };
+    const fmt = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+
+    const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    // Prefer LIVE dictation (Web Speech) — words appear as you talk, and in Chrome it's
+    // Google's recogniser (accurate). On-device Whisper is only a fallback for browsers
+    // that have no Web Speech support (e.g. Firefox).
+    let engine = SR ? 'webspeech' : (canRecord ? 'whisper' : 'none');
+
+    if (engine === 'none') {
+      setLabel('Voice not supported here — type instead');
+      micBtn.disabled = true; micBtn.style.opacity = '.5';
+      return;
+    }
+
+    /* ---------- On-device Whisper (record → transcribe) ---------- */
+    let transcriber = null;
+    let recState = 'idle', recorder = null, stream = null, chunks = [], timer = null, startTs = 0;
+
+    async function getTranscriber() {
+      if (transcriber) return transcriber;
+      setLabel('Preparing speech model (one-time)…');
+      const mod = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/+esm');
+      mod.env.allowLocalModels = false;
+      transcriber = await mod.pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny.en', {
+        progress_callback: (p) => {
+          if (p && p.status === 'progress' && typeof p.progress === 'number') {
+            setLabel('Loading speech model ' + Math.round(p.progress) + '%');
+          }
+        }
+      });
+      return transcriber;
+    }
+
+    async function decodeTo16k(blob) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC();
+      let decoded;
+      try { decoded = await ctx.decodeAudioData(await blob.arrayBuffer()); }
+      finally { if (ctx.close) ctx.close(); }
+      const target = 16000;
+      if (decoded.sampleRate === target) return decoded.getChannelData(0);
+      const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(decoded.duration * target)), target);
+      const src = off.createBufferSource();
+      src.buffer = decoded; src.connect(off.destination); src.start();
+      return (await off.startRendering()).getChannelData(0);
+    }
+
+    function cleanupStream() {
+      if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+    }
+
+    async function whisperClick() {
+      if (recState === 'working') return;
+      if (recState === 'recording') { stopRecording(); return; }
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+      catch (e) { setLabel('Microphone blocked — allow access and retry'); return; }
+      chunks = [];
+      try { recorder = new MediaRecorder(stream); }
+      catch (e) { cleanupStream(); fallbackToWebSpeech('Recorder unavailable — using quick dictation'); return; }
+      recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      recorder.onstop = onRecStop;
+      recorder.start();
+      recState = 'recording'; micBtn.classList.add('live'); startTs = Date.now();
+      setLabel('Recording 0:00 — tap to stop');
+      timer = setInterval(() => setLabel('Recording ' + fmt(Math.floor((Date.now() - startTs) / 1000)) + ' — tap to stop'), 250);
+    }
+
+    function stopRecording() {
+      recState = 'working'; micBtn.classList.remove('live'); clearInterval(timer);
+      setLabel('Transcribing…');
+      try { recorder.stop(); } catch (e) {}
+    }
+
+    async function onRecStop() {
+      cleanupStream();
+      const type = (chunks[0] && chunks[0].type) || 'audio/webm';
+      const blob = new Blob(chunks, { type });
+      chunks = [];
+      if (!blob.size) { recState = 'idle'; setLabel('Didn’t catch that — try again'); return; }
+      try {
+        const t = await getTranscriber();
+        setLabel('Transcribing…');
+        const audio = await decodeTo16k(blob);
+        const out = await t(audio, { chunk_length_s: 30, stride_length_s: 5 });
+        const text = out ? (Array.isArray(out) ? out.map((o) => o.text).join(' ') : out.text) : '';
+        if (text && text.trim()) { appendNotes(text); setLabel('Added ✓ — tap to dictate more'); }
+        else setLabel('Didn’t catch that — try again');
+        recState = 'idle';
+        setTimeout(() => { if (recState === 'idle') setLabel('Tap to dictate'); }, 2400);
+      } catch (err) {
+        console.error('Whisper dictation failed:', err);
+        recState = 'idle';
+        if (SR) fallbackToWebSpeech('On-device speech unavailable — using quick dictation');
+        else setLabel('Dictation failed — type instead');
+      }
+    }
+
+    /* ---------- Live dictation (Web Speech) — text appears as you speak ---------- */
+    let recog = null, listening = false, finalText = '', interimBuf = '', baseText = '', blocked = false;
+
+    function renderLive() {
+      notes.value = ((baseText ? baseText + ' ' : '') + finalText + interimBuf).replace(/\s{2,}/g, ' ');
+    }
+    function setupWebSpeech() {
+      recog = new SR();
+      recog.lang = 'en-GB'; recog.continuous = true; recog.interimResults = true; recog.maxAlternatives = 1;
+      recog.onstart = () => { micBtn.classList.add('live'); setLabel('Listening… tap to stop'); };
+      const clean = (t) => (window.cleanSpeech ? window.cleanSpeech(t) : t);
+      recog.onresult = (ev) => {
+        let interim = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const r = ev.results[i];
+          if (r.isFinal) { const c = clean(r[0].transcript); if (c) finalText += c + ' '; }
+          else interim += r[0].transcript;
+        }
+        interimBuf = clean(interim);   // strip "um/uh/erm…" live, as you speak
+        renderLive();
+      };
+      recog.onerror = (e) => {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { blocked = true; listening = false; setLabel('Microphone blocked — allow it in your browser, then retry'); }
+        else if (e.error === 'no-speech') { setLabel('Still listening — go ahead…'); }
+        else if (e.error === 'audio-capture') { blocked = true; listening = false; setLabel('No microphone found'); }
+      };
+      recog.onend = () => {
+        if (interimBuf) { finalText += interimBuf.trim() + ' '; interimBuf = ''; renderLive(); }  // keep words across the gap
+        if (listening) { try { recog.start(); } catch (e) { setTimeout(() => { try { recog.start(); } catch (_) {} }, 300); } }  // auto-restart = no mid-sentence cut-out
+        else { micBtn.classList.remove('live'); setLabel(blocked ? 'Microphone blocked — allow it in your browser' : 'Tap to dictate'); }
+      };
+    }
+
+    function webSpeechClick() {
+      if (!recog) setupWebSpeech();
+      if (listening) { listening = false; setLabel('Finishing…'); try { recog.stop(); } catch (e) {} return; }
+      finalText = ''; interimBuf = ''; baseText = notes.value.trim(); blocked = false; listening = true;
+      try { recog.start(); }
+      catch (e) { try { recog.stop(); } catch (_) {} setTimeout(() => { try { recog.start(); } catch (__) {} }, 200); }
+    }
+
+    function fallbackToWebSpeech(msg) {
+      engine = 'webspeech';
+      micBtn.onclick = webSpeechClick;
+      setLabel(msg || 'Tap to dictate');
+      setTimeout(() => { if (!listening) setLabel('Tap to dictate'); }, 2400);
+    }
+
+    micBtn.onclick = (engine === 'whisper') ? whisperClick : webSpeechClick;
+    setLabel('Tap to dictate');
+  })();
+  </script>
+</body>
+</html>
